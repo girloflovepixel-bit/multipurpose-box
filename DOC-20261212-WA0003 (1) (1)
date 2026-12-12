@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جعبه چند منظوره</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--tx:#1b1d2a;--ac:#6c4cf1;--mu:#6b7080;--bd:#e3e5ee}
+@media(prefers-color-scheme:dark){:root{--bg:#12131a;--card:#1d1f2b;--tx:#eceef7;--mu:#9aa0b4;--bd:#2c2f3e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));background:var(--ac);color:#fff;position:sticky;top:0;z-index:5}
+header button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:20px;border-radius:10px;width:40px;height:40px}
+h1{font-size:18px;margin:0}
+main{padding:14px;max-width:560px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 8px;text-align:center;font-size:14px;color:inherit;text-decoration:none}
+.tile b{display:block;font-size:30px;margin-bottom:6px}
+.off{opacity:.5}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+input{direction:ltr;text-align:left}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px;font-size:15px;width:100%;margin-top:10px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:ltr}
+.keys button{padding:12px 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px}
+.keys .op{background:var(--ac);color:#fff;border-color:var(--ac)}
+.res{font-size:20px;direction:ltr;text-align:left;min-height:28px;color:var(--ac);margin-top:8px}
+table{width:100%;border-collapse:collapse;direction:ltr;font-size:14px}
+td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:center}
+.clk{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}
+.clk span:last-child{direction:ltr;font-variant-numeric:tabular-nums}
+</style></head>
+<body>
+<header><button id="bk" aria-label="بازگشت">→</button><h1>جعبه چند منظوره</h1></header>
+<main></main>
+<script>
+const $=s=>document.querySelector(s);
+let tm;
+const Z=[['تهران','Asia/Tehran'],['استانبول','Europe/Istanbul'],['دبی','Asia/Dubai'],['ریاض','Asia/Riyadh'],['قاهره','Africa/Cairo'],['مسکو','Europe/Moscow'],['لندن','Europe/London'],['پاریس','Europe/Paris'],['برلین','Europe/Berlin'],['نیویورک','America/New_York'],['لس‌آنجلس','America/Los_Angeles'],['تورنتو','America/Toronto'],['سائوپائولو','America/Sao_Paulo'],['کراچی','Asia/Karachi'],['دهلی نو','Asia/Kolkata'],['جاکارتا','Asia/Jakarta'],['پکن','Asia/Shanghai'],['توکیو','Asia/Tokyo'],['سئول','Asia/Seoul'],['سیدنی','Australia/Sydney']];
+
+function ev(s,deg){
+  s=s.replace(/π/g,'(3.141592653589793)').replace(/√/g,'sqrt').replace(/\^/g,'**').replace(/×/g,'*').replace(/÷/g,'/').replace(/%/g,'/100');
+  if(!/^[\d+\-*/().a-zA-Z\s]*$/.test(s))throw 0;
+  const ok=['E','sqrt','sin','cos','tan','asin','acos','atan','log','ln'];
+  if((s.match(/[a-zA-Z]+/g)||[]).some(x=>!ok.includes(x)))throw 0;
+  const q=deg?Math.PI/180:1;
+  const F={sin:x=>Math.sin(x*q),cos:x=>Math.cos(x*q),tan:x=>Math.tan(x*q),asin:x=>Math.asin(x)/q,acos:x=>Math.acos(x)/q,atan:x=>Math.atan(x)/q,log:Math.log10,ln:Math.log,sqrt:Math.sqrt,E:Math.E};
+  const r=new Function(...Object.keys(F),'return '+s)(...Object.values(F));
+  if(!isFinite(r))throw 0;
+  return +r.toPrecision(12);
+}
+function calc(m){
+  let ex='',deg=true,last='0';
+  const K=['sin(','cos(','tan(','√(','^','asin(','acos(','atan(','log(','ln(','(',')','π','E','÷','7','8','9','C','×','4','5','6','⌫','-','1','2','3','DEG','+','0','.','%','Ans','='];
+  m.innerHTML='<div class="box"><input id="e" readonly><div class="res" id="r"></div></div><div class="keys" id="k">'+K.map(k=>`<button data-k="${k}" class="${'=÷×-+'.includes(k)&&k.length==1?'op':''}">${k}</button>`).join('')+'</div>';
+  $('#k').onclick=e=>{
+    const k=e.target.dataset.k;if(!k)return;
+    if(k=='C'){ex='';$('#r').textContent=''}
+    else if(k=='⌫')ex=ex.slice(0,-1);
+    else if(k=='DEG'){deg=!deg;e.target.textContent=deg?'DEG':'RAD'}
+    else if(k=='Ans')ex+=last;
+    else if(k=='='){try{last=String(ev(ex,deg));$('#r').textContent='= '+last}catch{$('#r').textContent='خطا'}}
+    else ex+=k;
+    $('#e').value=ex;
+  };
+}
+function clock(m){
+  m.innerHTML='<div class="box" id="c"></div>';
+  const f=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
+  const u=()=>{$('#c').innerHTML=Z.map(([n,z])=>`<div class="clk"><span>${n}</span><span>${f(z)}</span></div>`).join('')};
+  u();tm=setInterval(u,1000);
+}
+function dms(x){const d=Math.floor(x),mm=(x-d)*60,mi=Math.floor(mm),s=((mm-mi)*60).toFixed(1);return `${d}° ${mi}′ ${s}″`}
+function taper(m){
+  m.innerHTML='<div class="box"><label>قطر بزرگ D (mm)</label><input id="D" type="number" step="any"><label>قطر کوچک d (mm)</label><input id="d" type="number" step="any"><label>طول مخروط L (mm)</label><input id="L" type="number" step="any"><button class="btn" id="go">محاسبه</button></div><div class="box" id="o">نتیجه اینجا نمایش داده می‌شود</div>';
+  $('#go').onclick=()=>{
+    const D=+$('#D').value,d=+$('#d').value,L=+$('#L').value;
+    if(!(D>d&&d>=0&&L>0)){$('#o').textContent='D باید از d بزرگ‌تر و L مثبت باشد';return}
+    const t=(D-d)/L,h=Math.atan(t/2)*180/Math.PI;
+    $('#o').innerHTML=`<p>شیب (mm/mm): <b>${t.toFixed(5)}</b></p><p>نسبت مخروط: <b>1:${(1/t).toFixed(3)}</b></p><p>زاویه تنظیم سُپُرت (نصف زاویه): <b>${h.toFixed(4)}°</b><br>${dms(h)}</p><p>زاویه کامل: <b>${(2*h).toFixed(4)}°</b></p>`;
+  };
+}
+function fsvg(n,a0){
+  const c=100,r=60,pt=(i,rr=r)=>{const a=(a0+i*360/n)*Math.PI/180;return[c+rr*Math.cos(a),c-rr*Math.sin(a)]};
+  let g='';
+  for(let i=0;i<n;i++){const p=pt(i);g+=`<circle cx="${p[0]}" cy="${p[1]}" r="7"/>`}
+  const p1=pt(0),p2=pt(1),q1=pt(0,25),q2=pt(1,25),m=pt(.5,r*Math.cos(Math.PI/n)+11),t=pt(.5,40);
+  return `<svg viewBox="0 0 200 200" style="width:100%;max-width:280px;display:block;margin:0 auto 8px;direction:ltr"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="${r}" stroke-dasharray="5 3"/><path d="M4 100H196M100 4V196" stroke-width=".6"/>${g}<path d="M100 100L${p1[0]} ${p1[1]}M100 100L${p2[0]} ${p2[1]}M${q1[0]} ${q1[1]}A25 25 0 0 0 ${q2[0]} ${q2[1]}" stroke="#6c4cf1"/><path d="M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}" stroke="#6c4cf1" stroke-width="2.6"/></g><g fill="#6c4cf1" font-size="13" font-weight="bold" text-anchor="middle"><text x="${m[0]}" y="${m[1]+4}">C</text><text x="${t[0]}" y="${t[1]+4}">θ</text></g></svg>`;
+}
+function flange(m){
+  m.innerHTML='<div class="box"><label>تعداد سوراخ</label><input id="n" type="number" value="6"><label>مقدار وارد‌شده</label><select id="k"><option value="d">قطر دایره سوراخ‌ها (PCD)</option><option value="r">شعاع دایره سوراخ‌ها</option></select><input id="v" type="number" step="any" style="margin-top:6px"><label>زاویه شروع (درجه)</label><input id="a" type="number" step="any" value="0"><button class="btn" id="go">محاسبه</button></div><div class="box" id="o">نتیجه اینجا نمایش داده می‌شود</div>';
+  $('#go').onclick=()=>{
+    const n=Math.round(+$('#n').value),v=+$('#v').value,a0=+$('#a').value||0;
+    if(!(n>=2&&v>0)){$('#o').textContent='تعداد سوراخ (حداقل ۲) و مقدار را درست وارد کنید';return}
+    const R=$('#k').value=='d'?v/2:v,ch=2*R*Math.sin(Math.PI/n),arc=2*Math.PI*R/n;
+    const P=i=>{const r=(a0+i*360/n)*Math.PI/180;return[R*Math.cos(r),R*Math.sin(r)]};
+    let rows='';
+    for(let i=0;i<n;i++){const p=P(i),q=P((i+1)%n);rows+=`<tr><td>${i+1}→${(i+1)%n+1}</td><td>${((a0+i*360/n)%360).toFixed(2)}°</td><td>${p[0].toFixed(2)}</td><td>${p[1].toFixed(2)}</td><td>${Math.hypot(p[0]-q[0],p[1]-q[1]).toFixed(2)}</td></tr>`}
+    $('#o').innerHTML=fsvg(n,a0)+`<p>قطر دایره سوراخ‌ها (Ø P.C.D): <b>${(2*R).toFixed(2)} mm</b></p><p style="font-size:18px">C = فاصله مرکز تا مرکز هر دو سوراخ مجاور:<br><b style="color:var(--ac);font-size:24px">${ch.toFixed(2)} mm</b></p><p>θ = زاویه بین سوراخ‌ها: <b>${(360/n).toFixed(3)}°</b><br>طول کمان بین مرکزها: <b>${arc.toFixed(2)} mm</b><br>ضریب (فاصله ÷ قطر): <b>${(ch/(2*R)).toFixed(5)}</b></p><table><tr><th>سوراخ</th><th>زاویه</th><th>X mm</th><th>Y mm</th><th>تا بعدی mm</th></tr>${rows}</table>`;
+  };
+}
+const TV=[['شبکه ۱','tv1'],['شبکه ۲','tv2'],['شبکه ۳','tv3'],['شبکه ۴','tv4'],['شبکه خبر','khabar'],['ورزش','varzesh'],['نسیم','nasim'],['نمایش','namayesh'],['آموزش','amouzesh'],['قرآن','quran'],['مستند','mostanad'],['سلامت','salamat'],['افق','ofogh'],['تماشا','tamasha'],['آی‌فیلم','ifilm'],['شما','shoma']];
+const OS='آذربایجان شرقی،آذربایجان غربی،اردبیل،اصفهان،البرز،ایلام،بوشهر،تهران،چهارمحال و بختیاری،خراسان جنوبی،خراسان رضوی،خراسان شمالی،خوزستان،زنجان،سمنان،سیستان و بلوچستان،فارس،قزوین،قم،کردستان،کرمان،کرمانشاه،کهگیلویه و بویراحمد،گلستان،گیلان،لرستان،مازندران،مرکزی،هرمزگان،همدان،یزد'.split('،');
+function tv(m){
+  let sv={},tab=0,q='',ed='';
+  try{sv=JSON.parse(localStorage.getItem('mb-tv')||'{}')}catch(e){}
+  const H='https://telewebion.com';
+  const L=()=>tab?OS.map(n=>['استان '+n,H]):TV.map(([n,s])=>[n,H+'/live/'+s]);
+  m.innerHTML='<div class="box"><select id="tb"><option value="0">شبکه‌های سراسری</option><option value="1">شبکه‌های استانی</option></select><input id="q" placeholder="جستجو" style="margin-top:8px;direction:rtl;text-align:right"></div><div class="box" id="l"></div><p style="font-size:12px;color:var(--mu)">پخش از طریق سایت تلوبیون در مرورگر باز می‌شود. اگر لینک شبکه‌ای کار نکرد، با ✎ لینک درست را جایگزین کن؛ ذخیره می‌شود.</p>';
+  const draw=()=>{
+    $('#l').innerHTML=L().filter(x=>x[0].includes(q)).map(([n,u])=>{
+      const w=sv[n]||u;
+      if(ed==n)return `<div class="clk" style="display:block"><b>${n}</b><input data-u value="${w.replace(/"/g,'&quot;')}"><button class="btn" data-s="${n}">ذخیره</button></div>`;
+      return `<div class="clk"><span>${n}</span><span><a href="${w.replace(/"/g,'&quot;')}" target="_blank" rel="noopener" style="color:var(--ac);text-decoration:none">پخش ▶</a> <button data-e="${n}" style="border:0;background:none;color:var(--mu);font-size:16px">✎</button></span></div>`;
+    }).join('')||'موردی پیدا نشد';
+  };
+  $('#tb').onchange=e=>{tab=+e.target.value;ed='';draw()};
+  $('#q').oninput=e=>{q=e.target.value.trim();draw()};
+  $('#l').onclick=e=>{
+    const t=e.target;
+    if(t.dataset.e){ed=t.dataset.e;draw()}
+    else if(t.dataset.s){
+      const v=$('#l [data-u]').value.trim();
+      if(v)sv[t.dataset.s]=v;else delete sv[t.dataset.s];
+      try{localStorage.setItem('mb-tv',JSON.stringify(sv))}catch(e){}
+      ed='';draw();
+    }
+  };
+  draw();
+}
+let cl;
+const CT=[['تهران',35.6892,51.389],['مشهد',36.2605,59.6168],['اصفهان',32.6546,51.668],['شیراز',29.5918,52.5837],['تبریز',38.08,46.2919],['اهواز',31.3183,48.6706],['قم',34.6399,50.8759],['کرج',35.8327,50.9915],['کرمانشاه',34.3142,47.065],['رشت',37.2808,49.5832],['یزد',31.8974,54.3569],['زاهدان',29.4963,60.8629],['ارومیه',37.5527,45.0761],['بندرعباس',27.1865,56.2808],['اردبیل',38.2498,48.2933]];
+const DN=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+function qibla(la,lo){
+  const r=Math.PI/180,p1=la*r,p2=21.4225*r,dl=(39.8262-lo)*r;
+  return (Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/r+360)%360;
+}
+function compass(m){
+  let hd=0,sm=null,qb=qibla(CT[0][1],CT[0][2]),got=false;
+  let t='';
+  for(let i=0;i<360;i+=10){const L=i%90==0?14:i%30==0?10:5;t+=`<line x1="100" y1="${12}" x2="100" y2="${12+L}" transform="rotate(${i} 100 100)" stroke="currentColor" stroke-width="${i%30==0?2:1}"/>`}
+  const lb=[['N',0],['E',90],['S',180],['W',270]].map(([c,a])=>`<text x="100" y="42" transform="rotate(${a} 100 100)" text-anchor="middle" font-size="17" font-weight="bold" fill="${c=='N'?'#e53935':'currentColor'}">${c}</text>`).join('');
+  m.innerHTML=`<div class="box" style="text-align:center"><svg viewBox="0 0 200 200" style="width:min(82vw,320px);display:block;margin:auto;direction:ltr"><g id="rot"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="2"/>${t}${lb}<g id="qm"><line x1="100" y1="100" x2="100" y2="22" stroke="#2e9e5b" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="100" cy="20" r="7" fill="#2e9e5b"/><text x="100" y="24" text-anchor="middle" font-size="9" fill="#fff">ق</text></g></g><path d="M100 4L94 18H106Z" fill="#6c4cf1"/><circle cx="100" cy="100" r="3" fill="#6c4cf1"/></svg><div id="dg" style="font-size:42px;font-weight:bold;direction:ltr">--°</div><div id="dn" style="font-size:18px"></div><div id="ql" style="color:#2e9e5b;margin-top:6px"></div></div><div class="box"><button class="btn" id="st">فعال‌سازی / تنظیم مجدد سنسور</button><label>شهر برای محاسبه قبله</label><select id="ct">${CT.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select><button class="btn" id="gp">استفاده از GPS گوشی</button><label>اصلاح انحراف مغناطیسی (درجه، شرقی مثبت)</label><input id="mv" type="number" step="0.1" value="0"></div><p style="font-size:12px;color:var(--mu)">گوشی را موازی زمین یا عمودی در دست بگیر و دور از آهنربا و فلز نگه دار. برای کالیبره‌کردن، گوشی را چند بار به شکل ۸ بچرخان. قطب‌نمای گوشی شمال مغناطیسی را نشان می‌دهد و در ایران حدود ۴ تا ۶ درجه با شمال واقعی تفاوت دارد؛ در صورت نیاز در کادر بالا اصلاح کن.</p>`;
+  const draw=()=>{
+    const h=(hd+(+$('#mv').value||0)+360)%360;
+    $('#rot').setAttribute('transform',`rotate(${-h} 100 100)`);
+    $('#qm').setAttribute('transform',`rotate(${qb} 100 100)`);
+    if(!got)return;
+    $('#dg').textContent=Math.round(h)+'°';
+    $('#dn').textContent=DN[Math.round(h/45)%8];
+    const d=((qb-h+540)%360)-180;
+    $('#ql').textContent=Math.abs(d)<=3?'✅ رو به قبله هستید':`قبله ${qb.toFixed(1)}° ، ${Math.abs(d).toFixed(0)}° به ${d>0?'راست':'چپ'} بچرخید`;
+  };
+  const on=e=>{
+    let h;
+    if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
+    else if(e.alpha!=null&&e.beta!=null&&e.gamma!=null){
+      const d=Math.PI/180,a=e.alpha*d,b=e.beta*d,g=e.gamma*d;
+      const rA=-Math.cos(a)*Math.sin(g)-Math.sin(a)*Math.sin(b)*Math.cos(g),rB=-Math.sin(a)*Math.sin(g)+Math.cos(a)*Math.sin(b)*Math.cos(g);
+      h=(Math.atan2(rA,rB)/d+360)%360;
+    }else return;
+    sm=sm==null?h:sm+((((h-sm+540)%360)-180)*.2);
+    hd=(sm+360)%360;got=true;draw();
+  };
+  const ev=('ondeviceorientationabsolute' in window)?'deviceorientationabsolute':'deviceorientation';
+  const start=async()=>{
+    try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!='granted'){$('#dn').textContent='اجازه سنسور داده نشد';return}}}catch(e){}
+    removeEventListener(ev,on);addEventListener(ev,on,true);sm=null;
+    setTimeout(()=>{if(!got)$('#dn').textContent='سنسور جهت‌یاب در دسترس نیست'},2500);
+  };
+  cl=()=>removeEventListener(ev,on);
+  $('#st').onclick=start;
+  $('#ct').onchange=e=>{const c=CT[+e.target.value];qb=qibla(c[1],c[2]);draw()};
+  $('#mv').oninput=draw;
+  $('#gp').onclick=()=>{
+    $('#ql').textContent='در حال دریافت موقعیت...';
+    navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{qb=qibla(p.coords.latitude,p.coords.longitude);draw()},()=>{$('#ql').textContent='موقعیت در دسترس نیست؛ از فهرست شهر استفاده کن'},{enableHighAccuracy:true,timeout:15000}):$('#ql').textContent='موقعیت پشتیبانی نمی‌شود';
+  };
+  draw();start();
+}
+const TE=new TextEncoder(),TD=new TextDecoder();
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('mbvault',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta');r.result.createObjectStore('files',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const ost=(db,n,m='readonly')=>db.transaction(n,m).objectStore(n);
+async function dk(pw,salt){const b=await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(k,buf){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,buf),o=new Uint8Array(12+c.byteLength);o.set(iv);o.set(new Uint8Array(c),12);return o.buffer}
+async function dec(k,buf){const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))}
+function vault(m){
+  let db,key=null,cfg=null,adding=false,ov=null,ou=null,fails=0;
+  const warn='<p style="font-size:12px;color:var(--mu)">⚠️ فایل‌ها رمزنگاری‌شده (AES-256) در حافظه‌ی خصوصی برنامه ذخیره می‌شوند؛ در گالری و فایل‌منیجر دیده نمی‌شوند. رمز قابل بازیابی نیست و با حذف (Uninstall) برنامه فایل‌ها از بین می‌روند. فایل اصلی بعد از افزودن هنوز در گالری است و باید خودت پاکش کنی.</p>';
+  const closeV=()=>{if(ov){ov.remove();ov=null}if(ou){URL.revokeObjectURL(ou);ou=null}};
+  const vis=()=>{if(document.hidden&&!adding){key=null;closeV();view()}};
+  document.addEventListener('visibilitychange',vis);
+  cl=()=>{document.removeEventListener('visibilitychange',vis);key=null;closeV()};
+  async function addf(f){
+    const ch=[],CS=4194304;
+    for(let o=0;o<f.size;o+=CS)ch.push(await enc(key,await f.slice(o,o+CS).arrayBuffer()));
+    const id=Date.now()+'-'+Math.random().toString(36).slice(2,8);
+    await rq(ost(db,'files','readwrite').put({id,nm:await enc(key,TE.encode(f.name)),type:f.type||'image/jpeg',size:f.size,ch}));
+  }
+  async function show(id){
+    const f=await rq(ost(db,'files').get(id)),parts=[];
+    for(const c of f.ch)parts.push(await dec(key,c));
+    closeV();
+    const url=ou=URL.createObjectURL(new Blob(parts,{type:f.type}));
+    ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
+    ov.innerHTML='<button class="btn" id="xv" style="margin:8px;width:auto">✕ بستن</button>'+(f.type.startsWith('video')?`<video src="${url}" controls autoplay playsinline style="flex:1;min-height:0;width:100%"></video>`:`<img src="${url}" style="flex:1;min-height:0;object-fit:contain;width:100%">`);
+    document.body.appendChild(ov);ov.querySelector('#xv').onclick=closeV;
+  }
+  async function view(){
+    if(!db)return;
+    if(!cfg){
+      m.innerHTML='<div class="box"><b>ساخت گاوصندوق</b><label>رمز (حداقل ۶ کاراکتر)</label><input id="p1" type="password"><label>تکرار رمز</label><input id="p2" type="password"><button class="btn" id="ok">ساخت گاوصندوق</button><div id="er" style="color:#e53935;margin-top:8px"></div></div>'+warn;
+      $('#ok').onclick=async()=>{
+        const a=$('#p1').value;
+        if(a.length<6||a!=$('#p2').value){$('#er').textContent='رمز کوتاه است یا تکرار آن یکی نیست';return}
+        $('#er').textContent='در حال ساخت...';
+        const salt=crypto.getRandomValues(new Uint8Array(16)),k=await dk(a,salt);
+        cfg={salt,check:await enc(k,TE.encode('MBVAULT'))};
+        await rq(ost(db,'meta','readwrite').put(cfg,'cfg'));key=k;view();
+      };
+      return;
+    }
+    if(!key){
+      m.innerHTML='<div class="box"><b>🔐 گاوصندوق قفل است</b><label>رمز</label><input id="p1" type="password"><button class="btn" id="ok">باز کردن</button><div id="er" style="color:#e53935;margin-top:8px"></div></div>'+warn;
+      $('#ok').onclick=async()=>{
+        $('#er').textContent='در حال بررسی...';
+        try{const k=await dk($('#p1').value,cfg.salt);if(TD.decode(await dec(k,cfg.check))!='MBVAULT')throw 0;key=k;fails=0;view()}
+        catch(e){fails++;await new Promise(r=>setTimeout(r,Math.min(fails,5)*1000));$('#er').textContent='رمز اشتباه است'}
+      };
+      return;
+    }
+    const fl=await rq(ost(db,'files').getAll());
+    let rows='';
+    for(const f of fl){
+      let n='؟';try{n=TD.decode(await dec(key,f.nm))}catch(e){}
+      rows+=`<div class="clk"><span>${f.type.startsWith('video')?'🎬':'🖼️'} ${n.replace(/</g,'&lt;')}<br><small style="color:var(--mu)">${(f.size/1048576).toFixed(1)} MB</small></span><span><button data-v="${f.id}" style="border:0;background:none;font-size:20px">▶️</button><button data-d="${f.id}" style="border:0;background:none;font-size:20px">🗑️</button></span></div>`;
+    }
+    if(!key)return;
+    m.innerHTML=`<div class="box"><label class="btn" style="display:block;text-align:center;margin:0 0 8px">🖼️ افزودن عکس‌ها (تا ۴۰ تا، یک‌جا)<input id="fi" type="file" multiple accept="image/*" hidden></label><label class="btn" style="display:block;text-align:center;margin:0 0 8px">🎬 افزودن ویدیوها (تا ۴۰ تا، یک‌جا)<input id="fv" type="file" multiple accept="video/*" hidden></label><p style="font-size:12px;color:var(--mu);margin:0 0 8px">در صفحه‌ی انتخاب، روی چند فایل پشت‌سرهم بزن (یا انگشت را روی اولین فایل نگه دار تا حالت چندتایی فعال شود)، بعد «تأیید» یا «انتخاب» را بزن.</p><button class="btn" id="lk" style="background:var(--mu)">🔒 قفل کردن</button><div id="pg" style="margin-top:8px"></div></div><div class="box" id="fl">${rows||'گاوصندوق خالی است'}</div>`+warn;
+    const pick=async e=>{
+      const all=[...e.target.files],fs=all.slice(0,40);
+      for(let k=0;k<fs.length;k++){$('#pg').textContent=`در حال رمزنگاری ${k+1} از ${fs.length}...`;await addf(fs[k])}
+      adding=false;await view();
+      if(all.length>40)$('#pg').textContent=`فقط ۴۰ فایل اول اضافه شد؛ ${all.length-40} فایل باقی‌مانده را دوباره انتخاب کن.`;
+      else if(fs.length)$('#pg').textContent=`✅ ${fs.length} فایل یک‌جا اضافه شد. فایل‌های اصلی را از گالری پاک کن.`;
+    };
+    for(const id of ['#fi','#fv']){$(id).onclick=()=>{adding=true;setTimeout(()=>adding=false,60000)};$(id).onchange=pick}
+    $('#lk').onclick=()=>{key=null;closeV();view()};
+    $('#fl').onclick=async e=>{
+      const t=e.target;
+      if(t.dataset.v)show(t.dataset.v);
+      else if(t.dataset.d){
+        if(!t.dataset.c){t.dataset.c=1;t.textContent='تأیید؟';return}
+        await rq(ost(db,'files','readwrite').delete(t.dataset.d));view();
+      }
+    };
+  }
+  idb().then(async d=>{db=d;cfg=await rq(ost(db,'meta').get('cfg'));view()}).catch(()=>{m.innerHTML='<div class="box">حافظه‌ی امن در دسترس نیست</div>'});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const PL={bs:[[15,16,17,18,19,20],[21,23,27,29,31,33],[37,39,41,43,47,49]],ci:[[24,25,28,30,34,37,38,39,41,42,43],[46,47,49,51,53,54,57,58,59,62,66]]};
+function plate(sets,H,adv){
+  const k=sets.findIndex(c=>c.includes(H));if(k<0)return '';
+  const cs=sets[k],n=cs.length,rr=j=>n>1?22+j*72/(n-1):60,pt=(i,c,r)=>{const a=i/c*2*Math.PI;return[100+r*Math.sin(a),100-r*Math.cos(a)]};
+  let g='';
+  cs.forEach((c,j)=>{const r=rr(j),on=c==H,dr=Math.max(1,Math.min(2.6,Math.PI*r/c*.45));
+    for(let i=0;i<c;i++){const p=pt(i,c,r);g+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${on?dr+.9:dr}" fill="${on?'#6c4cf1':'currentColor'}" opacity="${on?1:.4}"/>`}});
+  const r0=rr(cs.indexOf(H)),a=pt(0,H,r0),b=pt(adv,H,r0);
+  g+=`<path d="M100 100L${a[0]} ${a[1]}M100 100L${b[0]} ${b[1]}" stroke="#6c4cf1" stroke-width="1.2"/><circle cx="${a[0]}" cy="${a[1]}" r="5.5" fill="none" stroke="#e53935" stroke-width="2"/><circle cx="${b[0]}" cy="${b[1]}" r="5.5" fill="none" stroke="#2e9e5b" stroke-width="2"/><circle cx="100" cy="100" r="3" fill="#6c4cf1"/>`;
+  return `<b>صفحه‌ی سوراخ‌دار ${k+1}${sets.length>1?' (از '+sets.length+')':''}</b><svg viewBox="0 0 200 200" style="width:100%;max-width:320px;display:block;margin:8px auto;direction:ltr">${g}</svg><p style="font-size:13px;direction:ltr;text-align:center">${cs.map(c=>c==H?`<b style="color:#6c4cf1">${c}</b>`:c).join(' · ')}</p><p style="font-size:12px;color:var(--mu)">🔴 سوراخ شروع (جای پین) &nbsp; 🟢 سوراخ پایان بعد از ${adv} سوراخ جلو رفتن. دایره‌ی ${H} سوراخی با رنگ بنفش مشخص شده.</p>`;
+}
+function gear(m){
+  m.innerHTML='<div class="box"><label>تعداد دندانه‌ی چرخ‌دنده (تعداد تقسیم)</label><input id="n" type="number"><label>نسبت دستگاه تقسیم</label><select id="r"><option value="40">۱ به ۴۰</option><option value="60">۱ به ۶۰</option></select><label>صفحه‌ی سوراخ‌دار</label><select id="p"><option value="bs">براون‌اندشارپ (۳ صفحه)</option><option value="ci">سینسیناتی (۲ صفحه)</option><option value="cu">دلخواه (تعداد سوراخ‌های دایره‌ها)</option></select><input id="cu" placeholder="مثلاً 15,16,17,18,19,20" style="margin-top:6px"><hr><label>ابعاد چرخ‌دنده: کدام را داری؟ (اختیاری)</label><select id="bs"><option value="m">مدول (mm)</option><option value="cp">گام دایره‌ای (mm)</option><option value="dp">دایرال پیچ (DP)</option><option value="od">قطر قطعه‌کار / قطر خارجی (mm)</option><option value="pd">قطر گام (mm)</option></select><input id="mo" type="number" step="any" placeholder="مقدار را وارد کن" style="margin-top:6px"><button class="btn" id="go">محاسبه</button></div><div class="box" id="o">نتیجه اینجا نمایش داده می‌شود</div><div class="box" id="pl">صفحه‌ی سوراخ‌دار مربوط پس از محاسبه اینجا نشان داده می‌شود</div>';
+  let sets=[];
+  const sp=(H,adv)=>{$('#pl').innerHTML=plate(sets,H,adv)||'دایره‌ای با این تعداد سوراخ در صفحه‌ها نیست'};
+  $('#o').onclick=e=>{const t=e.target.closest('tr[data-h]');if(t)sp(+t.dataset.h,+t.dataset.a)};
+  $('#go').onclick=()=>{
+    const N=Math.round(+$('#n').value),R=+$('#r').value,o=$('#o');
+    if(!(N>=2)){o.textContent='تعداد دندانه را وارد کنید (حداقل ۲)';return}
+    sets=$('#p').value=='cu'?[$('#cu').value.split(/[,،\s]+/).map(Number).filter(x=>x>1)]:PL[$('#p').value];const pl=sets.flat();
+    const whole=Math.floor(R/N),rem=R%N;
+    let h=`<p>تعداد تقسیم: <b>${N}</b> | زاویه هر تقسیم: <b>${(360/N).toFixed(4)}°</b></p><p>دور دسته برای هر دندانه: <b>${R}/${N} = ${(R/N).toFixed(4)}</b></p>`;
+    if(!rem)h+=`<p style="font-size:18px">✅ <b>${whole} دور کامل</b> دسته (بدون صفحه‌ی سوراخ‌دار)</p>`;
+    else{
+      const g=gcd(rem,N),a=rem/g,b=N/g,ops=pl.filter(H=>H%b==0).map(H=>[H,a*H/b]);
+      h+=`<p>کسر ساده‌شده: ${whole?whole+' دور کامل + ':''}<b>${a}/${b}</b> دور</p>`;
+      if(ops.length)sp(ops[0][0],ops[0][1]);else $('#pl').textContent='با این صفحه‌ها تقسیم ساده ممکن نیست.';
+      if(ops.length)h+=`<p style="font-size:18px">✅ <b>${whole} دور کامل + ${ops[0][1]} سوراخ روی دایره‌ی ${ops[0][0]} سوراخی</b></p><table><tr><th>دایره (سوراخ)</th><th>دور کامل</th><th>سوراخ جلو برو</th></tr>${ops.map(x=>`<tr data-h="${x[0]}" data-a="${x[1]}"><td>${x[0]}</td><td>${whole}</td><td>${x[1]}</td></tr>`).join('')}</table><p style="font-size:12px;color:var(--mu)">از سوراخی که پین در آن است، همان تعداد سوراخ جلو برو (بازوهای سکتور را روی همین فاصله تنظیم کن). برای دیدن صفحه‌ی هر دایره، روی ردیفش بزن.</p>`;
+      else h+=`<p style="color:#e53935">با این صفحه تقسیم ساده ممکن نیست (دایره‌ای با مضرب ${b} سوراخ لازم است). از صفحه‌ی دیگر یا تقسیم دیفرانسیلی/ترکیبی استفاده کن.</p>`;
+    }
+    const v=+$('#mo').value,bs=$('#bs').value;
+    if(v>0){
+      const mo={m:v,cp:v/Math.PI,dp:25.4/v,od:v/(N+2),pd:v/N}[bs],f=x=>x.toFixed(3),r=Math.PI/180*90/N;
+      const cn=N<12?'—':N<=13?1:N<=16?2:N<=20?3:N<=25?4:N<=34?5:N<=54?6:N<=134?7:8;
+      h+=`<hr><b>ابعاد چرخ‌دنده (۲۰°، عمق کامل)</b><table><tr><td>${f(mo)}</td><td>مدول</td></tr><tr><td>${f(25.4/mo)}</td><td>دایرال پیچ (DP)</td></tr><tr><td><b>${f(Math.PI*mo)}</b></td><td>گام دایره‌ای (mm)</td></tr><tr><td>${f(mo*N)}</td><td>قطر گام</td></tr><tr><td><b>${f(mo*(N+2))}</b></td><td>قطر قطعه‌کار (قطر خارجی)</td></tr><tr><td><b>${f(mo*(N-2.5))}</b></td><td>قطر پای دنده (قطر ریشه)</td></tr><tr><td>${f(mo)}</td><td>ارتفاع سر دنده</td></tr><tr><td><b>${f(1.25*mo)}</b></td><td>ارتفاع پای دنده</td></tr><tr><td><b>${f(2.25*mo)}</b></td><td>عمق دنده = عمق برش (از سطح قطعه)</td></tr><tr><td>${f(mo*N*Math.sin(r))}</td><td>ضخامت وتری دندانه</td></tr><tr><td>${f(mo*(1+N/2*(1-Math.cos(r))))}</td><td>ارتفاع وتری (برای کولیس)</td></tr><tr><td>${cn}</td><td>شماره‌ی فرز مدولی (۱ تا ۸)</td></tr></table>`;
+    }
+    o.innerHTML=h;
+    if(!rem)$('#pl').textContent='برای این تعداد تقسیم، صفحه‌ی سوراخ‌دار لازم نیست.';
+  };
+}
+const TC=[[2,.4,1.6,2.4],[2.5,.45,2.05,2.9],[3,.5,2.5,3.4],[4,.7,3.3,4.5],[5,.8,4.2,5.5],[6,1,5,6.6],[8,1.25,6.8,9],[10,1.5,8.5,11],[12,1.75,10.2,13.5],[14,2,12,15.5],[16,2,14,17.5],[18,2.5,15.5,20],[20,2.5,17.5,22],[22,2.5,19.5,24],[24,3,21,26],[27,3,24,30],[30,3.5,26.5,33],[33,3.5,29.5,36],[36,4,32,39]];
+const TF=[[6,.75,5.2],[8,1,7],[10,1,9],[10,1.25,8.8],[12,1.25,10.8],[12,1.5,10.5],[14,1.5,12.5],[16,1.5,14.5],[18,1.5,16.5],[20,1.5,18.5],[20,2,18],[22,1.5,20.5],[24,1.5,22.5],[24,2,22],[27,2,25],[30,1.5,28.5],[30,2,28],[33,2,31],[36,1.5,34.5],[36,2,34],[36,3,33]];
+function tap(m){
+  const nf=x=>+x.toFixed(3),die=D=>`${nf(D-.2)} تا ${nf(D-.1)}`;
+  const all=[...TC.map(x=>[`M${x[0]} (درشت ${x[1]})`,x[0],x[1]]),...TF.map(x=>[`M${x[0]}×${x[1]} (ریز)`,x[0],x[1]])];
+  m.innerHTML=`<div class="box"><label>رزوه‌ی استاندارد</label><select id="sl"><option value="">— دلخواه —</option>${all.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select><label>قطر اسمی D (mm)</label><input id="D" type="number" step="any"><label>گام P (mm)</label><input id="P" type="number" step="any"><label>طول رزوه (اختیاری، برای سوراخ کور)</label><input id="L" type="number" step="any"><div id="r" style="margin-top:10px;line-height:1.9">یک رزوه انتخاب کن یا D و P را بنویس</div></div>
+<div class="box"><b>جدول قلاویز و حدیده — ISO متریک، گام درشت (mm)</b><div style="overflow-x:auto"><table><tr><th>رزوه</th><th>گام</th><th>مته قلاویز</th><th>سوراخ آزاد</th><th>میل‌پیچ حدیده</th></tr>${TC.map(x=>`<tr><td>M${x[0]}</td><td>${x[1]}</td><td><b>${x[2]}</b></td><td>${x[3]}</td><td>${die(x[0])}</td></tr>`).join('')}</table></div></div>
+<div class="box"><b>گام ریز (mm)</b><div style="overflow-x:auto"><table><tr><th>رزوه</th><th>مته قلاویز</th><th>میل‌پیچ حدیده</th></tr>${TF.map(x=>`<tr><td>M${x[0]}×${x[1]}</td><td><b>${x[2]}</b></td><td>${die(x[0])}</td></tr>`).join('')}</table></div><p style="font-size:12px;color:var(--mu)">مته قلاویز تقریباً ۷۵٪ درگیری رزوه می‌دهد (D − P). «سوراخ آزاد» سری متوسط ISO برای پیچ‌خور است. اندازه‌ی مته را با جنس قطعه و قلاویز خودت هم تنظیم کن؛ در جنس‌های سخت، مته کمی بزرگ‌تر بزن.</p></div>`;
+  const calc=()=>{
+    const D=+$('#D').value,P=+$('#P').value,L=+$('#L').value,r=$('#r');
+    if(!(D>0&&P>0)){r.textContent='یک رزوه انتخاب کن یا D و P را بنویس';return}
+    const row=TC.find(x=>x[0]==D&&x[1]==P)||TF.find(x=>x[0]==D&&x[1]==P),dr=row?row[2]:Math.round((D-P)*10)/10,cl=TC.find(x=>x[0]==D);
+    r.innerHTML=`<p style="font-size:18px">قلاویز M${D}×${P}: مته <b style="color:var(--ac);font-size:22px">${dr} mm</b></p><p>قطر داخلی رزوه‌ی مهره (D − 1.0825P): <b>${nf(D-1.0825*P)}</b><br>قطر ریشه‌ی پیچ (D − 1.2269P): <b>${nf(D-1.2269*P)}</b><br>ارتفاع رزوه‌ی پیچ (0.6134P): <b>${nf(.6134*P)}</b><br>قطر میل‌پیچ برای حدیده: <b>${die(D)}</b> (با پخ ۴۵° سر کار)${cl?`<br>سوراخ آزاد پیچ‌خور: <b>${cl[3]}</b>`:''}${L>0?`<br>عمق مته برای سوراخ کور ≈ <b>${nf(L+3*P)}</b> (طول رزوه + ۳×گام)`:''}</p>`;
+  };
+  $('#sl').onchange=e=>{const x=all[e.target.value];if(x){$('#D').value=x[1];$('#P').value=x[2]}calc()};
+  for(const id of ['#D','#P','#L'])$(id).oninput=calc;
+}
+const T={calc:{n:'ماشین‌حساب علمی',i:'🧮',r:calc},clock:{n:'ساعت جهانی',i:'🌍',r:clock},taper:{n:'زاویه مخروط تراش',i:'⚙️',r:taper},flange:{n:'سوراخ‌های فلنج',i:'🔩',r:flange},tv:{n:'تلویزیون ایران',i:'📺',r:tv},compass:{n:'قطب‌نمای پیشرفته',i:'🧭',r:compass},vault:{n:'گاوصندوق رسانه',i:'🔐',r:vault},gear:{n:'چرخ‌دنده و دستگاه تقسیم',i:'🛠️',r:gear},tap:{n:'قلاویز و حدیده',i:'🔧',r:tap}};
+const soon=[['📇','مخاطبین'],['📅','تقویم شمسی'],['📻','رادیو'],['🔒','قفل امنیتی']];
+function go(){
+  clearInterval(tm);if(cl){cl();cl=null}
+  const k=location.hash.slice(1),m=$('main');
+  $('#bk').style.visibility=T[k]?'visible':'hidden';
+  if(!T[k]){
+    $('h1').textContent='جعبه چند منظوره';
+    m.innerHTML='<div class="grid">'+Object.entries(T).map(([k,t])=>`<a class="tile" href="#${k}"><b>${t.i}</b>${t.n}</a>`).join('')+soon.map(s=>`<div class="tile off"><b>${s[0]}</b>${s[1]}<br><small>به‌زودی</small></div>`).join('')+'</div>';
+    return;
+  }
+  $('h1').textContent=T[k].n;m.innerHTML='';T[k].r(m);
+}
+$('#bk').onclick=()=>history.back();
+addEventListener('hashchange',go);go();
+</script>
+</body></html>
