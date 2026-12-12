@@ -128,6 +128,51 @@ function tv(m){
   };
   draw();
 }
+function sat(m){
+  const S=['ترک‌ست','آذرست','یاه‌ست','عرب‌ست','اروپا (آسترا)','یوتل‌ست (هاتبرد)','مستند دنیا'];
+  const D=[
+   'TRT 1|https://www.trt1.com.tr,TRT Haber|https://www.trthaber.com,TRT Spor,TRT Belgesel|https://www.trtbelgesel.com.tr,TRT Çocuk,TRT Müzik,ATV,Kanal D,Show TV,Star TV,NTV,Habertürk TV,TV8',
+   'AzTV,İctimai TV,İdman TV,Mədəniyyət TV,ARB TV,Space TV,Xəzər TV',
+   'Persiana,Persiana Nostalgia,PMC Music',
+   'Al Jazeera|https://www.aljazeera.net,الجزيرة الوثائقية|https://doc.aljazeera.net,Al Arabiya|https://www.alarabiya.net,Al Ekhbariya,السعودية,KSA Sports,Dubai TV,Sky News Arabia|https://www.skynewsarabia.com',
+   'Das Erste|https://www.ardmediathek.de,ZDF|https://www.zdf.de,ZDFinfo,ARTE|https://www.arte.tv,3sat|https://www.3sat.de,phoenix|https://www.phoenix.de,ServusTV',
+   'Euronews|https://www.euronews.com,France 24|https://www.france24.com,DW|https://www.dw.com,TRT World|https://www.trtworld.com,BBC Persian|https://www.bbc.com/persian,VOA فارسی|https://ir.voanews.com,Iran International|https://www.iranintl.com',
+   'مستند ایران|https://sepehrtv.ir/live/mostanad,TRT Belgesel (ترکیه)|https://www.trtbelgesel.com.tr,الجزيرة الوثائقية (قطر)|https://doc.aljazeera.net,CGTN Documentary (چین)|https://www.cgtn.com,RT Documentary (روسیه)|https://rtd.rt.com,ARTE (فرانسه و آلمان)|https://www.arte.tv,DW Documentary (آلمان)|https://www.youtube.com/@DWDocumentary,NASA+ (علم و فضا)|https://plus.nasa.gov'
+  ];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const okUrl=u=>/^https?:\/\//i.test(u);
+  let sv={link:{},add:{},fav:[]},tab=0,q='',ed='',fo=false;
+  try{Object.assign(sv,JSON.parse(localStorage.getItem('mb-sat')||'{}'))}catch(e){}
+  const save=()=>{try{localStorage.setItem('mb-sat',JSON.stringify(sv))}catch(e){}};
+  m.innerHTML='<div class="box"><select id="sb">'+S.map((s,i)=>`<option value="${i}">${s}</option>`).join('')+'</select><input id="sq" placeholder="جستجو" style="margin-top:8px;direction:rtl;text-align:right"><button class="btn" id="sf">فقط علاقه‌مندی‌ها</button></div><div class="box" id="sl"></div><div class="box"><label>افزودن شبکه به این دسته</label><input id="sn" placeholder="نام شبکه"><input id="su" placeholder="https://... (اختیاری)" style="margin-top:8px"><button class="btn" id="sa">افزودن</button></div><p style="font-size:12px;color:var(--mu)">فهرست اولیه از شبکه‌های رایگان است و همه شبکه‌ها را ندارد. جای شبکه‌ها و لینک‌ها تغییر می‌کند. فهرست کامل و فرکانس‌ها: <a href="https://en.kingofsat.net" style="color:var(--ac)">KingOfSat</a></p>';
+  const list=()=>D[tab].split(',').map(x=>x.split('|')).concat(sv.add[tab]||[]);
+  const draw=()=>{
+    $('#sf').textContent=fo?'نمایش همه':'فقط علاقه‌مندی‌ها';
+    $('#sl').innerHTML=list().map((x,i)=>[x[0],x[1]||'',i]).filter(([n])=>n.toLowerCase().includes(q)&&(!fo||sv.fav.includes(n))).map(([n,u,i])=>{
+      const w=sv.link[n]||u;
+      if(ed===n)return `<div class="clk" style="display:block"><b>${esc(n)}</b><input data-u value="${esc(w)}" placeholder="https://..."><button class="btn" data-s="${i}">ذخیره</button></div>`;
+      return `<div class="clk"><span><button data-f="${i}" aria-label="علاقه‌مندی" style="border:0;background:none;color:var(--ac);font-size:18px">${sv.fav.includes(n)?'★':'☆'}</button> <bdi>${esc(n)}</bdi></span><span>${okUrl(w)?`<a href="${esc(w)}" style="color:var(--ac);text-decoration:none">پخش ▶</a>`:''} <button data-e="${i}" aria-label="ویرایش لینک" style="border:0;background:none;color:var(--mu);font-size:16px">✎</button></span></div>`;
+    }).join('')||'موردی پیدا نشد';
+  };
+  $('#sb').onchange=e=>{tab=+e.target.value;ed='';draw()};
+  $('#sq').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+  $('#sf').onclick=()=>{fo=!fo;draw()};
+  $('#sa').onclick=()=>{
+    const n=$('#sn').value.trim(),u=$('#su').value.trim();
+    if(!n)return;
+    (sv.add[tab]=sv.add[tab]||[]).push([n,u]);save();$('#sn').value=$('#su').value='';draw();
+  };
+  $('#sl').onclick=e=>{
+    const d=e.target.dataset,i=d.f||d.e||d.s;
+    if(i===undefined)return;
+    const n=list()[+i][0];
+    if(d.f){const k=sv.fav.indexOf(n);k<0?sv.fav.push(n):sv.fav.splice(k,1);save()}
+    else if(d.e)ed=n;
+    else{const v=$('#sl [data-u]').value.trim();if(v)sv.link[n]=v;else delete sv.link[n];save();ed=''}
+    draw();
+  };
+  draw();
+}
 let cl;
 const CT=[['تهران',35.6892,51.389],['مشهد',36.2605,59.6168],['اصفهان',32.6546,51.668],['شیراز',29.5918,52.5837],['تبریز',38.08,46.2919],['اهواز',31.3183,48.6706],['قم',34.6399,50.8759],['کرج',35.8327,50.9915],['کرمانشاه',34.3142,47.065],['رشت',37.2808,49.5832],['یزد',31.8974,54.3569],['زاهدان',29.4963,60.8629],['ارومیه',37.5527,45.0761],['بندرعباس',27.1865,56.2808],['اردبیل',38.2498,48.2933]];
 const DN=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
@@ -409,7 +454,7 @@ function lock(m){
   $('#sv').onclick=async()=>{if(!await ok())return r('رمز فعلی اشتباه است');const a=$('#n1').value;if(a.length<4||a!=$('#n2').value)return r('رمز کوتاه است یا تکرارش فرق دارد');const s=String(Math.random());localStorage.setItem('mb-lock',JSON.stringify({s,h:await hp(a,s)}));lock(m);$('#r').textContent='قفل فعال شد'};
   if(L){$('#off').onclick=async()=>{if(!await ok())return r('رمز فعلی اشتباه است');localStorage.removeItem('mb-lock');lock(m)};$('#now').onclick=lockScreen}
 }
-const T={calc:{n:'ماشین‌حساب علمی',i:'🧮',r:calc},clock:{n:'ساعت جهانی',i:'🌍',r:clock},taper:{n:'زاویه مخروط تراش',i:'⚙️',r:taper},flange:{n:'سوراخ‌های فلنج',i:'🔩',r:flange},tv:{n:'تلویزیون ایران',i:'📺',r:tv},compass:{n:'قطب‌نمای پیشرفته',i:'🧭',r:compass},vault:{n:'گاوصندوق رسانه',i:'🔐',r:vault},gear:{n:'چرخ‌دنده و دستگاه تقسیم',i:'🛠️',r:gear},tap:{n:'قلاویز و حدیده',i:'🔧',r:tap}};
+const T={calc:{n:'ماشین‌حساب علمی',i:'🧮',r:calc},clock:{n:'ساعت جهانی',i:'🌍',r:clock},taper:{n:'زاویه مخروط تراش',i:'⚙️',r:taper},flange:{n:'سوراخ‌های فلنج',i:'🔩',r:flange},tv:{n:'تلویزیون ایران',i:'📺',r:tv},sat:{n:'شبکه‌های ماهواره‌ای',i:'📡',r:sat},compass:{n:'قطب‌نمای پیشرفته',i:'🧭',r:compass},vault:{n:'گاوصندوق رسانه',i:'🔐',r:vault},gear:{n:'چرخ‌دنده و دستگاه تقسیم',i:'🛠️',r:gear},tap:{n:'قلاویز و حدیده',i:'🔧',r:tap}};
 Object.assign(T,{contacts:{n:'مخاطبین',i:'📇',r:contacts},cal:{n:'تقویم شمسی',i:'📅',r:cal},radio:{n:'رادیو',i:'📻',r:radio},lock:{n:'قفل امنیتی',i:'🔒',r:lock}});
 function go(){
   clearInterval(tm);if(cl){cl();cl=null}
